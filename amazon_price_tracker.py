@@ -1,6 +1,6 @@
 """
 Amazon Product Price Tracker
-A beginner-friendly data analytics portfolio project.
+A data analytics portfolio project.
 
 Note:
 Use Amazon's official Product Advertising API or another authorized data
