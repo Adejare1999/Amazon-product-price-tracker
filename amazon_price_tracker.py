@@ -1,3 +1,4 @@
+
 # ============================================================
 # AMAZON PRODUCT PRICE TRACKER
 # Python Data Analyst Portfolio Project
@@ -37,6 +38,8 @@ from datetime import datetime
 PRODUCT_URL = "https://www.amazon.com/dp/B0DKMXR53N"
 
 DATA_FOLDER = Path.cwd()
+
+print("Project data folder:", DATA_FOLDER.resolve())
 
 RAW_FILE = DATA_FOLDER / "AmazonwebscraperDataset.csv"
 
@@ -325,10 +328,38 @@ def load_existing_data(file_path):
 
 
 # ============================================================
-# 6. COMBINE OLD DATA WITH NEW AMAZON DATA
+# 6. SAVE HISTORICAL DATA
+# ============================================================
+
+def save_historical_data(records, file_path):
+    """Save the complete collection history in a consistent CSV format."""
+
+    columns = [
+        "Product",
+        "Price",
+        "Currency",
+        "Date Collected"
+    ]
+
+    with open(
+        file_path,
+        "w",
+        encoding="utf-8-sig",
+        newline=""
+    ) as file:
+
+        writer = csv.DictWriter(file, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(records)
+
+
+# ============================================================
+# 7. COMBINE OLD DATA WITH NEW AMAZON DATA
 # ============================================================
 
 historical_records = load_existing_data(RAW_FILE)
+
+print("Historical records loaded:", len(historical_records))
 
 new_record = scrape_amazon()
 
@@ -336,23 +367,35 @@ all_records = historical_records.copy()
 
 if new_record is not None:
 
+    # Always record a successful observation, even when
+    # the price is identical to previous observations.
     all_records.append(new_record)
 
-    # Also label new records as NGN only when
-    # the displayed currency has been verified as NGN.
-    # Otherwise retain the detected currency.
+    print("New observation added to collection history.")
+
+else:
+
+    print("No new observation collected. Existing history will be retained.")
 
 if not all_records:
 
     raise ValueError(
-        "No product records available for processing."
+        "No product records available. Check the Amazon scraping result "
+        "and confirm that the historical CSV file exists in the project folder."
     )
+
+# Save the historical collection file BEFORE data cleaning.
+# This preserves each successful observation, including unchanged prices.
+save_historical_data(all_records, RAW_FILE)
+
+print("Historical collection file updated:", RAW_FILE)
+print("Total historical observations:", len(all_records))
 
 df = pd.DataFrame(all_records)
 
 
 # ============================================================
-# 7. DATA CLEANING AND STANDARDIZATION
+# 8. DATA CLEANING AND STANDARDIZATION
 # ============================================================
 
 print("\nSTARTING DATA CLEANING")
@@ -441,8 +484,11 @@ df = df.sort_values(
 
 
 # ============================================================
-# 8. SAVE CLEANED DATASETS
+# 9. SAVE CLEANED DATASETS
 # ============================================================
+
+# RAW_FILE was already updated with the complete history.
+# These files contain the cleaned, analysis-ready records.
 
 df.to_csv(
     CLEAN_FILE,
@@ -470,12 +516,13 @@ print("\nFINAL CLEANED DATASET")
 display(df)
 
 print("\nSaved files:")
+print("Historical dataset:", RAW_FILE)
 print("Cleaned dataset:", CLEAN_FILE)
 print("Final dataset:", FINAL_FILE)
 
 
 # ============================================================
-# 9. EXPLORATORY DATA ANALYSIS
+# 10. EXPLORATORY DATA ANALYSIS
 # ============================================================
 
 print("\nPRICE ANALYSIS")
@@ -511,7 +558,7 @@ for currency in df["Currency"].unique():
 
 
 # ============================================================
-# 10. PRICE CHANGE ANALYSIS
+# 11. PRICE CHANGE ANALYSIS
 # ============================================================
 
 print("\nPRICE CHANGE ANALYSIS")
@@ -567,7 +614,7 @@ for currency in df["Currency"].unique():
 
 
 # ============================================================
-# 11. PRICE HISTORY VISUALIZATION
+# 12. PRICE HISTORY VISUALIZATION
 # ============================================================
 
 for currency in df["Currency"].unique():
@@ -619,7 +666,7 @@ for currency in df["Currency"].unique():
 
 
 # ============================================================
-# 12. FINAL PROJECT SUMMARY
+# 13. FINAL PROJECT SUMMARY
 # ============================================================
 
 print("\nAMAZON PRICE TRACKER PROJECT COMPLETED")
